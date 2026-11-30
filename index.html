@@ -602,6 +602,8 @@ function useGoogleVoice() { return voiceMode === 'google' && hasServer() && !isO
 function usePtAi() { return voiceMode === 'misto' && hasServer(); }
 const ptUrlCache = new Map(), ptPending = new Map();
 function ptKey(text) { let h = 5381; const t = String(text).trim(); for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return 'ptv:' + h.toString(36) + ':' + t.length; }
+/** v8.1: não deixa o aluno esperando — se a voz IA demorar, fala com a voz do aparelho agora e guarda a IA para a próxima vez. */
+function ptUrlQuick(text, ms = 2500) { return Promise.race([getPtAudioUrl(text).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]); }
 function b64ToBlob(b64, mime) { return new Blob([b64ToArrayBuffer(b64)], { type: mime || 'audio/wav' }); }
 async function getPtAudioUrls(texts) {
     const out = {};
@@ -713,7 +715,7 @@ async function speak(text, customSpeed = null, lang = 'en-US', onEnd = null) {
     }
     if (my !== audioToken) return;
     if (lang === 'pt-BR' && usePtAi()) {
-        const url = await getPtAudioUrl(text);
+        const url = await ptUrlQuick(text);
         if (my !== audioToken) return;
         if (url) { devPlay([{ url, text, lang, rate: 1 }], onEnd); return; }
     }
@@ -835,7 +837,7 @@ async function playBilingualPair(idx, onComplete = null) {
     if (usePtAi()) {
         const ahead = list.slice(idx + 1, idx + 4).map(it => it.pt);
         const slow = setTimeout(() => { if (my === audioToken) toast('⏳ Preparando a voz em português…', 1800); }, 900);
-        const url = await getPtAudioUrl(item.pt);
+        const url = await ptUrlQuick(item.pt, 3000);
         clearTimeout(slow);
         if (my !== audioToken) return;
         if (url) seq.forEach(x => { if (x.lang === 'pt-BR') x.url = url; });
@@ -1766,7 +1768,11 @@ function setVoiceMode(v) {
     renderSheet();
     if (!playlistRunning) renderTab3();
     toast(v === 'google' ? '☁️ Voz Google ligada.' : (v === 'misto' ? '🤖 Português com voz IA ligado (inglês continua com a voz do aparelho).' : '📱 Voz do aparelho ligada.'));
-    if (v === 'misto') speak('Pronto! Agora o português usa a voz de inteligência artificial.', 1, 'pt-BR');
+    if (v === 'misto') { // espera a primeira frase da IA de verdade, para o aluno ouvir como fica
+        const t = 'Pronto! Agora o português usa a voz de inteligência artificial.';
+        const my = ++audioToken;
+        getPtAudioUrl(t).then(u => { if (my !== audioToken) return; if (u) { lastAudioWasPlaylist = false; devPlay([{ url: u, text: t, lang: 'pt-BR', rate: 1 }], null); } else speak(t, 1, 'pt-BR'); }).catch(() => {});
+    }
 }
 function setOutputFocus(f) {
     outputFocus = f === 'speaking' ? 'speaking' : 'writing';
@@ -1793,6 +1799,8 @@ function updateNetDot(state) {
 function bootSig(b) { return b ? [b.lesson ? lessonKey(b.lesson) : '', b.lesson && b.lesson._id, b.state && b.state.deckVersion, Array.isArray(b.deck) ? b.deck.length : 0].join('|') : ''; }
 function applyBoot(b) {
     BOOT = b;
+    // v8.1: aparelho que nunca escolheu a voz segue a escolha feita no outro aparelho (ex.: voz IA ligada no PC vale no celular)
+    if (b.settings && store.get('efl_voice_mode', '') === '' && b.settings.voiceMode === 'misto' && b.settings.ptAiOk !== false) voiceMode = 'misto';
     if (b.state && b.state.xp > xp) { xp = b.state.xp; store.set('efl_xp', xp); }
     if (b.lesson && b.lesson.day) { CURRENT_LESSON = b.lesson; if (!REVIEW_MODE) LESSON = b.lesson; }
     if (Array.isArray(b.deck) && b.deck.length === 250) DECK = b.deck;
