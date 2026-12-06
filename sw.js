@@ -1,5 +1,5 @@
 /* English Flow Lab — service worker: guarda o app no aparelho para abrir sem internet. */
-const VERSION = '8e80da5e4b';
+const VERSION = '3fa0e0dc43';
 const SHELL = 'efl-shell-' + VERSION;
 const CDN = 'efl-cdn-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
