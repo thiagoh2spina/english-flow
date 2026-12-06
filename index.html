@@ -65,7 +65,8 @@
         .trail-bubble { position: absolute; top: -40px; z-index: 2; background: #fff; color: #58cc02; font-weight: 900; font-size: .78rem; letter-spacing: .04em; padding: 6px 12px; border-radius: 12px; border: 2px solid #e5e5e5; animation: bob 1.2s ease-in-out infinite; white-space: nowrap; }
         .trail-bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%) rotate(45deg); width: 12px; height: 12px; background: #fff; border-right: 2px solid #e5e5e5; border-bottom: 2px solid #e5e5e5; }
         @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
-        .trail-mascot { position: absolute; top: 42%; pointer-events: none; animation: bob 2.4s ease-in-out infinite; }
+        .trail-row.trail-cur { margin-top: 30px; }
+        .trail-mascot { position: absolute; top: -6px; pointer-events: none; animation: bob 2.4s ease-in-out infinite; }
         .unit-next { border-radius: 20px; padding: 16px; background-color: #151c28; border: 2px dashed #2b3a52; }
         .sess-top { display: flex; align-items: center; gap: 12px; }
         .sess-x { font-size: 22px; color: #94a3b8; font-weight: 800; padding: 2px 6px; }
@@ -2434,6 +2435,8 @@ function srsGrade(id, ok) {
 function srsDue() { const t = dayNum(); return srsAll().filter(x => x.due <= t); }
 
 /* ---------- as bolinhas da unidade ---------- */
+/** Corta no fim de uma palavra e põe reticências. */
+function clip(t, n) { t = String(t || ''); if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, Math.max(c.lastIndexOf(' '), n - 10)).replace(/[\s,.;:–-]+$/, '') + '…'; }
 function unitNodes() {
     const keys = lessonSteps().map(s => s.key);
     const L = LESSON;
@@ -2442,10 +2445,10 @@ function unitNodes() {
     const writes = keys.filter(k => /^write\d/.test(k));
     const N = [];
     N.push({ id: 'n1', icon: '📘', color: 'green', title: 'Palavras novas', sub: (L.words || []).length + ' palavras', keys: ['intro', 'corr'].concat(words, keys.includes('phrases') ? ['phrases'] : []), ex: 'words' });
-    if (verbs.length) N.push({ id: 'n2', icon: '⚙️', color: 'blue', title: 'Verbo do dia', sub: plain((lessonPillar(0) || {}).title || L.topic).slice(0, 30), keys: verbs, ex: 'verb' });
-    N.push({ id: 'n3', icon: '🎧', color: 'purple', title: 'Ouvido e som', sub: plain(L.sound || 'ouvir e digitar').slice(0, 30), keys: keys.includes('sound') ? ['sound'] : [], ex: 'listen' });
+    if (verbs.length) N.push({ id: 'n2', icon: '⚙️', color: 'blue', title: 'Verbo do dia', sub: clip(plain((lessonPillar(0) || {}).title || L.topic), 30), keys: verbs, ex: 'verb' });
+    N.push({ id: 'n3', icon: '🎧', color: 'purple', title: 'Ouvido e som', sub: clip(plain(L.sound || 'ouvir e digitar'), 30), keys: keys.includes('sound') ? ['sound'] : [], ex: 'listen' });
     if (writes.length) N.push({ id: 'n4', icon: '✍️', color: 'amber', title: 'Escrever', sub: writes.length + ' frases suas', keys: writes });
-    if ((L.story || {}).paragraphs && L.story.paragraphs.length) N.push({ id: 'n5', icon: '📖', color: 'pink', title: 'História', sub: plain(L.story.title).slice(0, 34), reading: true });
+    if ((L.story || {}).paragraphs && L.story.paragraphs.length) N.push({ id: 'n5', icon: '📖', color: 'pink', title: 'História', sub: clip(plain(L.story.title), 34), reading: true });
     N.push({ id: 'n6', icon: '🔁', color: 'teal', title: 'Revisão', sub: srsDue().length ? srsDue().length + ' itens para hoje' : 'o que você viu hoje', review: true });
     N.push({ id: 'n7', icon: '🏆', color: 'gold', title: 'Desafio', sub: 'treino final + relatório', keys: ['quiz', 'done'] });
     return N;
@@ -2737,8 +2740,10 @@ function renderTrail() {
             const [c1, c2] = NODE_COLORS[n.color] || NODE_COLORS.green;
             const state = done ? 'node-done' : (isCur ? 'node-cur' : (unlocked ? 'node-open' : 'node-locked'));
             const style = !done && !unlocked ? '' : `--c1:${done ? '#ffc800' : c1};--c2:${done ? '#e0a800' : c2}`;
-            return `<div class="trail-row" style="transform:translateX(${offsets[i % offsets.length]}px)">
+            const off = offsets[i % offsets.length];
+            return `<div class="trail-row ${isCur ? 'trail-cur' : ''}" style="transform:translateX(${off}px)">
                 ${isCur ? `<div class="trail-bubble">${doneCount ? 'CONTINUAR' : 'COMEÇAR'}</div>` : ''}
+                ${isCur ? `<div class="trail-mascot" style="${off > 0 ? 'right' : 'left'}:calc(50% + 62px)">${mascotSvg(72, false)}</div>` : ''}
                 <button type="button" class="node ${state}" style="${style}" data-node="${n.id}" aria-label="${esc(n.title)}">
                     <span class="node-icon">${done ? '✔' : (unlocked ? n.icon : '🔒')}</span>
                     ${isCur ? '<span class="node-ring"></span>' : ''}
@@ -2746,7 +2751,7 @@ function renderTrail() {
                 <div class="node-label ${unlocked ? '' : 'opacity-50'}"><b>${esc(n.title)}</b><span>${esc(n.sub || '')}</span></div>
             </div>`;
         }).join('')}
-        <div class="trail-mascot" style="transform:translateX(${cur % 2 ? -110 : 110}px)">${mascotSvg(78, doneCount === list.length)}</div>
+        ${doneCount === list.length ? `<div class="flex justify-center trail-end">${mascotSvg(78, true)}</div>` : ''}
     </div>
     <div id="trail-next">${trailNextHtml(doneCount === list.length)}</div>`;
 }
