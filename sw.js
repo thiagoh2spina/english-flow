@@ -1,10 +1,10 @@
 /* English Flow Lab — service worker: guarda o app no aparelho para abrir sem internet. */
-const VERSION = '9ffe65bcdd';
+const VERSION = '10880598e8';
 const SHELL = 'efl-shell-' + VERSION;
 const CDN = 'efl-cdn-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const CDN_FILES = [
-    ['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap', 'cors']
+    ['https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap', 'cors']
 ];
 const CDN_HOSTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/; // só as fontes; o resto já vem dentro do app
 
