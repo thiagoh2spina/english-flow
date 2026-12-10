@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NEXUM — manual do projeto</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark; --bg: #0D1420; --card: #182234; --line: #2B3850; --ink: #EAF0F8; --soft: #9FB0C8; --green: #34C77B; --mint: #9FF0C6; --blue: #6CC8F7; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: rgba(13,20,32,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
+.top img { width: 30px; height: 30px; }
+.top b { font-family: 'Barlow Condensed', 'Barlow', sans-serif; letter-spacing: .1em; font-size: 20px; background: linear-gradient(100deg, #fff 30%, var(--mint) 70%, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.top a { margin-left: auto; color: var(--blue); text-decoration: none; font-weight: 700; font-size: 15px; }
+main { max-width: 760px; margin: 0 auto; padding: 18px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 18px 0 8px; }
+h2 { font-size: 1.45rem; line-height: 1.2; margin: 46px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); color: #fff; }
+h3 { font-size: 1.12rem; margin: 26px 0 6px; color: var(--mint); }
+p, li { color: var(--ink); }
+a { color: var(--blue); }
+strong { color: #fff; }
+blockquote { margin: 14px 0; padding: 10px 14px; border-left: 4px solid var(--green); background: var(--card); border-radius: 0 12px 12px 0; color: var(--soft); }
+code { font: 0.88em ui-monospace, 'Cascadia Mono', Consolas, monospace; background: #0A101B; border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; overflow-wrap: anywhere; }
+pre { background: #0A101B; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; overflow-x: auto; line-height: 1.45; }
+pre code { border: 0; padding: 0; background: none; font-size: 13.5px; overflow-wrap: normal; }
+.tw { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--card); color: #fff; }
+tr:last-child td { border-bottom: 0; }
+td:first-child code { white-space: nowrap; overflow-wrap: normal; }
+hr { border: 0; height: 0; margin: 0; }
+details.toc { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 16px 0 8px; }
+details.toc summary { cursor: pointer; font-weight: 700; }
+details.toc ul { margin: 8px 0 2px; padding-left: 18px; }
+details.toc li { margin: 2px 0; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+@media (max-width: 420px) { body { font-size: 16px; } h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; } }
+</style>
+</head>
+<body>
+<div class="top"><img src="icon-192.png" alt=""><b>NEXUM</b><span style="color:var(--soft);font-size:14px">manual do projeto</span><a href="./">Abrir o app</a></div>
+<main>
+<details class="toc"><summary>Índice</summary><div class="toc">
+<ul>
+<li><a href="#parte-0-leia-isto-primeiro-para-o-proximo-chat">Parte 0 — Leia isto primeiro (para o próximo chat)</a></li>
+<li><a href="#parte-1-a-ideia-por-tras-do-app">Parte 1 — A ideia por trás do app</a></li>
+<li><a href="#parte-2-arquitetura">Parte 2 — Arquitetura</a></li>
+<li><a href="#parte-3-o-app-aba-por-aba">Parte 3 — O app, aba por aba</a></li>
+<li><a href="#parte-4-o-servidor-codigogs">Parte 4 — O servidor (Codigo.gs)</a></li>
+<li><a href="#parte-5-arquivos-do-codigo-fonte-efapp">Parte 5 — Arquivos do código-fonte (efapp/)</a></li>
+<li><a href="#parte-6-como-construir">Parte 6 — Como construir</a></li>
+<li><a href="#parte-7-como-testar">Parte 7 — Como testar</a></li>
+<li><a href="#parte-8-como-publicar">Parte 8 — Como publicar</a></li>
+<li><a href="#parte-9-historico-de-versoes">Parte 9 — Histórico de versões</a></li>
+<li><a href="#parte-10-todos-os-erros-e-como-foram-resolvidos">Parte 10 — Todos os erros e como foram resolvidos</a></li>
+<li><a href="#parte-11-tecnicas-e-decisoes-por-que-foi-feito-assim">Parte 11 — Técnicas e decisões (por que foi feito assim)</a></li>
+<li><a href="#parte-12-limites-conhecidos-e-ideias">Parte 12 — Limites conhecidos e ideias</a></li>
+<li><a href="#parte-13-glossario-rapido">Parte 13 — Glossário rápido</a></li>
+</ul>
+</div>
+</details>
+<h1 id="nexum-manual-completo-do-projeto">NEXUM — manual completo do projeto</h1>
+<p><strong>Versão do app descrita aqui: v9.5 (9 de dezembro de 2026).</strong>
+NEXUM é o novo nome do app que nasceu como <strong>English Flow Lab</strong>. Este manual explica, do zero, o que o app faz, como ele é construído, como testar, como publicar, tudo o que já deu errado e como cada problema foi resolvido. Ele foi escrito para que <strong>outro chat (ou outra pessoa) consiga continuar o projeto sem depender da conversa original</strong>.</p>
+<blockquote>
+<p>Como ler: se você é o próximo chat, leia a <strong>parte 0</strong> inteira antes de mexer em qualquer coisa. As outras partes são de consulta.</p>
+</blockquote>
+<hr />
+<h2 id="parte-0-leia-isto-primeiro-para-o-proximo-chat">Parte 0 — Leia isto primeiro (para o próximo chat)</h2>
+<h3 id="01-o-projeto-em-10-linhas">0.1 O projeto em 10 linhas</h3>
+<ol>
+<li>O dono do projeto estuda inglês todo dia com este app, no <strong>celular Android (Xiaomi)</strong> e no <strong>PC</strong>, com ou sem internet.</li>
+<li>O app é um <strong>PWA</strong> (site instalável) hospedado no <strong>GitHub Pages</strong>, repositório <code>thiagoh2spina/english-flow</code>, endereço <code>https://thiagoh2spina.github.io/english-flow/</code>.</li>
+<li>O "cérebro" fica num <strong>Google Apps Script</strong> (projeto <code>english-flow-v8</code>) da conta Google do dono. Ele guarda tudo no <strong>Google Drive</strong> e pede o conteúdo ao <strong>Gemini</strong> (modelo grátis <code>gemini-4-hydrogen</code>).</li>
+<li>Cada lição vira uma <strong>trilha estilo Duolingo</strong> (7 estações). No fim, o app manda um <strong>relatório</strong>; o servidor usa o relatório para gerar a <strong>lição seguinte</strong> no nível certo.</li>
+<li>Além da trilha há abas de <strong>Leitura, Ouvir (250 frases bilíngues), Conversa com IA, Gramática, Dicas e Relatório</strong>.</li>
+<li>O dono <strong>não quer pagar nada</strong> além do plano Google AI Pro que já assina. Tudo usa a cota grátis do Gemini.</li>
+<li>O código-fonte vive numa pasta de trabalho (<code>efapp/</code>). Um script (<code>build.js</code>) monta o site final em <code>efapp/site/</code>.</li>
+<li>Publicar = <strong><code>git push</code></strong> do site para o GitHub + colar o <code>Codigo.gs</code> novo no editor do Apps Script e criar <strong>nova versão da implantação</strong>.</li>
+<li>Testes automáticos simulam o servidor e o Gemini <strong>sem internet</strong> (pasta <code>efapp/test/</code>).</li>
+<li>O dono fala português e quer respostas em português simples, com o que mudou para ele, sem jargão.</li>
+</ol>
+<h3 id="02-regras-de-ouro-nunca-quebre">0.2 Regras de ouro (nunca quebre)</h3>
+<ol>
+<li><strong>Nunca</strong> conclua uma lição do dono nem mande relatório em nome dele durante um teste ao vivo. Antes de mexer no app publicado, faça backup do <code>localStorage</code> e "congele" o salvamento (receita na parte 8.3).</li>
+<li><strong>Nunca</strong> exponha o código secreto da API (<code>API_TOKEN</code>), a chave do Gemini, o link do documento <strong>COMECE AQUI</strong> nem o endereço <code>/exec</code> completo. O repositório é <strong>público</strong>: nada disso pode ir para lá (nem para este manual).</li>
+<li><strong>Não aprove</strong> pedidos de permissão do navegador (microfone, área de transferência etc.) pelo dono.</li>
+<li>Trate o e-mail e os dados pessoais do dono como privados.</li>
+<li><strong>Não renomeie</strong> a pasta do Drive <code>English Flow Lab</code> nem o documento <code>COMECE AQUI — English Flow Lab</code>: o servidor encontra os dois <strong>pelo nome</strong>. O nome NEXUM é só da interface.</li>
+<li>Antes de mudar o rumo do projeto (trocar a metodologia, tirar uma aba, mudar o modelo pago/grátis), <strong>pergunte ao dono</strong>.</li>
+<li>Toda mudança precisa de teste automático. Rode <strong>todas</strong> as suítes antes de publicar (parte 7).</li>
+<li>Mantenha o <strong>conteúdo antigo</strong> sempre acessível: lições antigas ficam em ⋮ → Versões; cada atualização de Leitura/Ouvir/Dicas/Gramática vira uma <strong>pasta nova</strong>, e as antigas continuam.</li>
+<li>O app tem que funcionar <strong>sem internet</strong> (o que não depende da IA).</li>
+<li>No fim de cada rodada: publique, confira ao vivo (sem mexer no progresso) e mande ao dono um resumo curto em português do que ele vai notar.</li>
+</ol>
+<h3 id="03-onde-esta-cada-coisa">0.3 Onde está cada coisa</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>O quê</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App publicado</td>
+<td><code>https://thiagoh2spina.github.io/english-flow/</code></td>
+</tr>
+<tr>
+<td>Repositório do site</td>
+<td>GitHub <code>thiagoh2spina/english-flow</code> (branch <code>main</code>; os arquivos do site ficam na raiz)</td>
+</tr>
+<tr>
+<td>Código-fonte de trabalho</td>
+<td>pasta <code>efapp/</code> (veja a parte 5)</td>
+</tr>
+<tr>
+<td>Servidor</td>
+<td>Google Apps Script, projeto <strong>english-flow-v8</strong>, arquivo <code>Código.gs</code></td>
+</tr>
+<tr>
+<td>Dados</td>
+<td>Google Drive, pasta <strong>English Flow Lab</strong> (subpastas <code>Licoes</code>, <code>Relatorios</code>, <code>Audio</code>, <code>Deck</code>, <code>Extras</code>, <code>Sistema</code>)</td>
+</tr>
+<tr>
+<td>Link de ligação do app</td>
+<td>documento <strong>COMECE AQUI — English Flow Lab</strong> no Drive do dono (contém o segredo; não copie)</td>
+</tr>
+<tr>
+<td>Este manual</td>
+<td><code>efapp/MANUAL_DO_PROJETO.md</code> (fonte) e <code>manual.html</code> no site (cópia para leitura, sem dados privados)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="04-uma-rodada-de-trabalho-tipica">0.4 Uma rodada de trabalho típica</h3>
+<ol>
+<li>Ler o pedido do dono e as capturas de tela que ele mandar.</li>
+<li>Reproduzir o problema num teste (de preferência automático) antes de corrigir.</li>
+<li>Corrigir em <code>efapp/app.js</code>, <code>efapp/app_template.html</code> ou <code>efapp/Codigo.gs</code>.</li>
+<li><code>node build.js &lt;Dia01_v5.html&gt; EnglishFlow_App.html</code> (parte 6).</li>
+<li>Rodar <code>node test/server_test.js</code>, todas as <code>test/e2e_*.py</code> e <code>test/sweep.py</code> (parte 7).</li>
+<li>Olhar capturas de tela no tamanho de celular (393 px e 320 px) e de PC.</li>
+<li>Publicar: <code>git push</code> do site e nova versão do Apps Script (parte 8).</li>
+<li>Conferir ao vivo no Chrome sem mexer no progresso (parte 8.3).</li>
+<li>Responder ao dono em português, curto, com o que muda para ele.</li>
+</ol>
+<hr />
+<h2 id="parte-1-a-ideia-por-tras-do-app">Parte 1 — A ideia por trás do app</h2>
+<h3 id="11-o-metodo">1.1 O método</h3>
+<p>O projeto segue o método de um vídeo do YouTube que o dono adotou:</p>
+<ul>
+<li><strong>4 habilidades</strong>: input (ouvir e ler) e output (falar e escrever). A cada dia: 1 input ativo, 1 input passivo e foco em 1 output.</li>
+<li><strong>5 pilares da gramática básica</strong>: os 15 verbos mais usados nos 3 tempos simples (presente, passado, futuro); pronomes sujeito x objeto; as 100 palavras mais usadas; frases afirmativa, negativa e pergunta; os sons do inglês.</li>
+<li><strong>Hábitos</strong>: narrar a própria rotina em inglês, pesquisar em inglês, estudar temas do próprio interesse.</li>
+</ul>
+<p>Os temas pessoais aparecem no conteúdo: automação e CLP, linha de produção, engenharia de dados, calistenia e academia, investimentos, compra de imóvel, história e economia.</p>
+<h3 id="12-o-que-o-dono-quer">1.2 O que o dono quer</h3>
+<ul>
+<li>Lições <strong>curtas, tela por tela</strong>, que <strong>salvam onde parou</strong>.</li>
+<li>Uma <strong>trilha visual</strong> estilo Duolingo, com unidades em contexto (palavras, verbo, som, escrita, história, revisão, desafio), em vez de conteúdo solto.</li>
+<li>A voz do próprio celular (ele gosta) e, como opção, voz de IA.</li>
+<li>Rodar no celular e no PC, <strong>com ou sem internet</strong> (a internet serve para mandar o relatório e receber a lição nova).</li>
+<li><strong>Custo zero</strong> além da assinatura Google AI Pro.</li>
+<li>Talvez, no futuro, virar um app na Play Store.</li>
+</ul>
+<h3 id="13-a-analogia-que-o-dono-entende">1.3 A analogia que o dono entende</h3>
+<p>O dono trabalha com automação, então o servidor explica a arquitetura assim:</p>
+<ul>
+<li>o app no celular/PC é a <strong>IHM</strong> (a tela do operador);</li>
+<li>o Apps Script é o <strong>CLP na nuvem</strong>;</li>
+<li>o Google Drive é a <strong>memória</strong>;</li>
+<li>o Gemini <strong>escreve a receita</strong> (a lição).</li>
+</ul>
+<p>Use essa linguagem quando precisar explicar algo técnico para ele.</p>
+<hr />
+<h2 id="parte-2-arquitetura">Parte 2 — Arquitetura</h2>
+<h3 id="21-visao-geral">2.1 Visão geral</h3>
+<pre><code> Celular / PC (PWA &quot;NEXUM&quot;)                    Google (conta do dono)
+ ┌───────────────────────────┐   HTTPS POST   ┌──────────────────────────────┐
+ │ index.html (app inteiro)  │ ─────────────▶ │ Apps Script  (Codigo.gs)     │
+ │ sw.js  (funciona offline) │  {fn, args, k} │  doPost → api[fn](...)       │
+ │ localStorage + IndexedDB  │ ◀───────────── │  gatilhos: 3h, 14h, 5h       │
+ └───────────────────────────┘   JSON          │        │            │        │
+        ▲  GitHub Pages                        │   Google Drive   Gemini API  │
+        │  (site estático)                     │   (pastas/JSON)  (Hydrogen,  │
+                                               │                  voz TTS)    │
+                                               └──────────────────────────────┘
+</code></pre>
+<ul>
+<li>O site é <strong>estático</strong> (só arquivos). Toda a lógica do aluno roda no navegador.</li>
+<li>O app fala com o servidor por <code>fetch</code> (POST) para o endereço <code>/exec</code> da implantação do Apps Script, mandando <code>{ fn, args, k }</code>. <code>k</code> é o código secreto. O servidor só responde se <code>k</code> for igual à propriedade <code>API_TOKEN</code>.</li>
+<li>O app descobre o endereço e o código pelo <strong>link mágico</strong> do documento COMECE AQUI: <code>https://…/english-flow/#api=&lt;endereço /exec&gt;&amp;k=&lt;código&gt;</code>. Ao abrir esse link uma vez, o app guarda <code>efl_api_url</code> e <code>efl_api_k</code> no aparelho e apaga o <code>#…</code> da barra de endereço.</li>
+</ul>
+<h3 id="22-o-que-o-servidor-faz-resumo">2.2 O que o servidor faz (resumo)</h3>
+<ul>
+<li>Responde ao app (<code>doPost</code>): lição atual, 250 frases, versões antigas, configurações, extras (Leitura/Ouvir/Dicas/Gramática).</li>
+<li>Recebe o <strong>relatório</strong> ao fim da trilha e salva no Drive (JSON + Google Doc legível).</li>
+<li><strong>Gera a próxima lição</strong> logo depois do relatório (desde a v8.2) e também nos gatilhos das <strong>3h</strong> e <strong>14h</strong> (relatório atrasado de quem estudou sem internet).</li>
+<li>Às <strong>5h</strong> completa áudios que faltam (voz Google, se ligada; vozes IA em inglês e português das 250 frases).</li>
+<li>Confere frases escritas pelo aluno (<code>checkWriting</code>), conversa (<code>chatIa</code>), explica respostas (<code>explainAnswer</code>) e gera voz IA (<code>ttsIa</code>).</li>
+</ul>
+<h3 id="23-fluxo-de-um-dia">2.3 Fluxo de um dia</h3>
+<ol>
+<li>O aluno abre o app. Ele mostra na hora a última lição salva no aparelho e, se houver internet, chama <code>getBootstrap</code> para ver se há lição nova, extras novos e configurações.</li>
+<li>Faz a trilha: Palavras novas → Verbo do dia → Ouvido e som → Escrever → História → Revisão → Desafio.</li>
+<li>No Desafio, diz como sentiu a lição (fácil / na medida / difícil). O app monta o <strong>relatório</strong> (acertos de 1ª tentativa, ajuda que cada frase escrita precisou, tempo, sentimento) e chama <code>saveReport</code>. Sem internet, o relatório fica na fila <code>efl_report_queue</code> e vai sozinho depois.</li>
+<li>O servidor calcula o <strong>nível</strong> (1 a 10) pelo desempenho e começa a gerar a próxima lição em partes (<code>genTick</code>, cada parte cabe no limite de ~60 s de uma chamada). O app acompanha e mostra "Dia 02 pronto!".</li>
+<li>A lição antiga continua em ⋮ → Versões.</li>
+</ol>
+<h3 id="24-armazenamento-no-aparelho">2.4 Armazenamento no aparelho</h3>
+<p><strong>localStorage</strong> (chaves começam com <code>efl_</code>): <code>efl_api_url</code>, <code>efl_api_k</code>, <code>efl_xp</code>, <code>efl_xp_given</code>, <code>efl_srs</code> (revisão espaçada), <code>efl_session_*</code> (posição em cada lição), <code>efl_report_queue</code>, <code>efl_pending_report</code>, <code>efl_voice_mode</code>, <code>efl_pt_voice</code>, <code>efl_boost</code> (reforço de volume), <code>efl_global_speed</code>, <code>efl_pair_opts</code>, <code>efl_playlist_pos</code>, <code>efl_last_tab</code>, <code>efl_last_sync</code>, <code>efl_deck_pick</code>, <code>efl_read_pick</code>, <code>efl_tips_pick</code>, <code>efl_gram_pick</code>, <code>efl_gram_done</code>, <code>efl_chat</code>, <code>efl_quiet</code>, <code>efl_classic</code>, <code>efl_output_focus</code>, <code>efl_cached_lessons</code>, <code>efl_speak_ok_*</code>, <code>efl_pairs_*</code>.</p>
+<p><strong>IndexedDB</strong> (banco <code>english-flow-lab</code>, tabela <code>kv</code>, acessado pelo objeto <code>kv</code>): lições inteiras, as 250 frases, extras (<code>extra:&lt;id&gt;</code>), áudios da voz IA (<code>ai:</code>, <code>env:</code> etc.). Se o IndexedDB falhar, <code>kv</code> cai para o localStorage.</p>
+<p><strong>Service worker</strong> (<code>sw.js</code>): guarda o "esqueleto" do app (index, manifest, ícones) para abrir sem internet. A constante <code>VERSION</code> muda a cada build, o que força o celular a pegar a versão nova.</p>
+<h3 id="25-propriedades-do-script-nomes-os-valores-sao-segredos">2.5 Propriedades do script (nomes; os valores são segredos)</h3>
+<p><code>API_TOKEN</code>, <code>GEMINI_API_KEY</code>, <code>GEMINI_MODEL</code>, <code>GEMINI_THINKING</code>, <code>TTS_API_KEY</code>, <code>VOICE_MODE</code>, <code>VOICE_EN</code>, <code>VOICE_PT</code>, <code>PT_TTS_VOICE</code>, <code>EN_TTS_VOICE</code>, <code>PT_AI_OK</code>, <code>SITE_URL</code>, <code>FOLDER_ID</code>, <code>START_DOC_ID</code>, <code>START_DOC_SIG</code>, <code>STATE</code>, <code>JOB_LOG</code>, <code>DECK_LOCK</code>, <code>DECK_NOTES</code>, <code>OUTPUT_FOCUS</code>.</p>
+<hr />
+<h2 id="parte-3-o-app-aba-por-aba">Parte 3 — O app, aba por aba</h2>
+<h3 id="31-topo">3.1 Topo</h3>
+<p>Logo NEXUM, nome, chips de <strong>ofensiva</strong> (dias seguidos) e <strong>XP</strong> (acima de 10 mil vira <code>12,5k</code> para caber), botão <strong>⋮</strong> com ponto de rede (verde = servidor ok). Durante uma lição o topo some (modo foco) e aparece a barra da sessão: <strong>✕</strong>, progresso, <code>3/6</code> e, quando ligados, os chips <strong>🔇</strong> (sem áudio) e <strong>🙊</strong> (sem fala).</p>
+<h3 id="32-trilha-aba-1">3.2 Trilha (aba 1)</h3>
+<p>Cada lição é uma <strong>unidade</strong> com 7 estações ("linha de montagem"):</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Estação</th>
+<th>id</th>
+<th>O que tem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Palavras novas</td>
+<td><code>n1</code></td>
+<td>introdução, correção do dia anterior, palavras com frases, exercícios (escolher, ligar pares, montar frase)</td>
+</tr>
+<tr>
+<td>Verbo do dia</td>
+<td><code>n2</code></td>
+<td>verbo nos 3 tempos, montar frase, escolher</td>
+</tr>
+<tr>
+<td>Ouvido e som</td>
+<td><code>n3</code></td>
+<td>som do dia, <strong>Ouça e digite</strong> (<code>xt-*</code>), ouça e escolha (<code>xl-*</code>)</td>
+</tr>
+<tr>
+<td>Escrever</td>
+<td><code>n4</code></td>
+<td>3 frases do aluno conferidas pela IA</td>
+</tr>
+<tr>
+<td>História</td>
+<td><code>n5</code></td>
+<td>história em telas de 2 parágrafos (abre a Leitura)</td>
+</tr>
+<tr>
+<td>Revisão</td>
+<td><code>n6</code></td>
+<td>revisão espaçada (Leitner) do que caiu hoje</td>
+</tr>
+<tr>
+<td>Desafio</td>
+<td><code>n7</code></td>
+<td>quiz final + "como foi" + relatório</td>
+</tr>
+</tbody>
+</table></div>
+<p>Embaixo da trilha (v9.5): <strong>Treinar meus erros</strong> (abre a estação <code>nm</code> com até 10 itens que você já errou, sem marcar a estação Revisão) e <strong>Gramática do tema</strong> (abre a aba Gramática no tópico da unidade).</p>
+<p>Mecânicas importantes:</p>
+<ul>
+<li><strong>Escolher e conferir</strong>: tocar numa alternativa só marca; quem confere é o botão <strong>Verificar</strong> (evita toque sem querer).</li>
+<li><strong>Ouça e digite</strong>: correção estilo Duolingo (parte 11.1). Errou? Aparece a caixa <strong>Você x Certo</strong> com as palavras erradas riscadas e as certas em destaque.</li>
+<li><strong>🤖 Por que errei?</strong> / <strong>Por que está certo?</strong>: a IA explica em português simples (como o "Explain My Answer" do Duolingo).</li>
+<li><strong>Não posso ouvir agora</strong> / <strong>Não posso falar agora</strong>: até o fim da lição, os exercícios de áudio viram leitura e os botões 🎙️ somem. Religa pelo chip 🔇/🙊 no topo da lição ou por ⋮ → Nesta lição.</li>
+<li><strong>Writing</strong>: com internet a IA sempre decide; mostra um contador de segundos; se passar de 45 s, avisa e oferece "Tentar a IA de novo". Sem internet, usa as regras do app (dicas em 4 passos).</li>
+<li><strong>Aperta para falar, aperta para parar</strong>: o reconhecimento de voz só avalia quando você toca em Parar.</li>
+<li><strong>Sair pelo ✕</strong> volta a estação para o começo (exercícios novos na próxima vez).</li>
+<li>Cada ponto só conta <strong>uma vez por lição</strong> (refazer não infla o XP nem o relatório).</li>
+</ul>
+<h3 id="33-leitura-aba-2">3.3 Leitura (aba 2)</h3>
+<p>História da lição com tradução por parágrafo, "raio-X" das frases e áudio. Pastas: a pasta 1 é a da lição; cada atualização pedida no Relatório vira uma pasta nova.</p>
+<h3 id="34-ouvir-aba-3">3.4 Ouvir (aba 3)</h3>
+<p>As <strong>250 frases</strong> bilíngues (PT → EN) por categoria, com busca, filtro, série (playlist), velocidade e reforço de volume. Modos de voz (⋮ → Voz):</p>
+<ul>
+<li><code>celular</code> — voz do aparelho (grátis, sem internet). <strong>Para quando a tela apaga</strong> (limitação do Android).</li>
+<li><code>misto</code> — <strong>voz IA</strong> em português e inglês (Gemini TTS, voz Kore), guardada no aparelho.</li>
+<li><code>google</code> — voz Google Chirp 3 HD (precisa de chave com cobrança; quase não é usada).</li>
+</ul>
+<p>Cartão <strong>📴 Ouvir com a tela apagada</strong> (v9.5): mostra quantas frases já têm as duas vozes IA guardadas e o botão <strong>Preparar agora</strong>. Com as duas vozes guardadas, cada par toca como <strong>um arquivo de áudio só</strong>, que o Android não interrompe com a tela apagada.</p>
+<h3 id="35-conversa-aba-7">3.5 Conversa (aba 7)</h3>
+<p>A IA faz um papel (restaurante, viagem, trabalho…), conversa no nível do aluno e corrige só o que importa. Trocar de situação com a IA ainda respondendo não mistura as conversas (<code>CHAT_SEQ</code>).</p>
+<h3 id="36-gramatica-aba-8-nova-na-v95">3.6 Gramática (aba 8, nova na v9.5)</h3>
+<p>19 tópicos para leigo na pasta 1 (vêm dentro do app, arquivo <code>grammar_base.json</code>). Cada tópico: ideia em uma frase, explicação, fórmula, 3 exemplos com 🔊, erros comuns de brasileiro e 2 perguntas. Acertou as duas → ✅. Novos tópicos são pedidos no <strong>Relatório</strong> (caixa "Gramática"); cada pedido vira uma <strong>pasta nova</strong> (<code>Gramatica_02</code>, <code>03</code>…), e as antigas continuam.</p>
+<h3 id="37-dicas-aba-5">3.7 Dicas (aba 5)</h3>
+<p>Dicas de estudo e de pronúncia, também em pastas atualizáveis.</p>
+<h3 id="38-relatorio-aba-6">3.8 Relatório (aba 6)</h3>
+<p>Status do servidor, configurações, histórico e o bloco <strong>Atualizar conteúdo</strong>: marque Leitura, Ouvir, Dicas e/ou Gramática, escreva um pedido opcional ("phrasal verbs do trabalho") e envie. O servidor gera quando não houver lição na fila.</p>
+<h3 id="39-menu">3.9 Menu ⋮</h3>
+<p>Versões (lições antigas), voz, velocidade, reforço de volume, <strong>Nesta lição</strong> (áudio e fala liga/desliga), instalar o app, modo clássico, diagnóstico.</p>
+<hr />
+<h2 id="parte-4-o-servidor-codigogs">Parte 4 — O servidor (<code>Codigo.gs</code>)</h2>
+<h3 id="41-constantes-app">4.1 Constantes (<code>APP</code>)</h3>
+<p><code>NAME</code>/<code>FOLDER</code> = "English Flow Lab" (não mudar), <code>SITE_URL</code>, fuso <code>America/Sao_Paulo</code>, <code>GEN_HOUR: 3</code>, <code>CATCHUP_HOUR: 14</code>, <code>AUDIO_HOUR: 5</code>, modelo padrão e grátis <code>gemini-4-hydrogen</code>, reserva <code>gemini-3.8-flash</code>, raciocínio <code>high</code> (cai para <code>medium</code> e <code>low</code> se travar), modelos de voz IA <code>gemini-3.8-flash-lite-tts</code> e <code>gemini-2.5-flash-preview-tts</code>, voz <code>Kore</code> (português e inglês), tamanhos da lição (<code>QUIZ_SIZE 6</code>, <code>WRITING_SIZE 3</code>, <code>WORD_SENTENCES 5</code>, <code>STORY_PARAGRAPHS 6</code>), orçamento de 5 min por execução (o Apps Script corta em 6).</p>
+<h3 id="42-funcoes-que-o-app-chama-dopost">4.2 Funções que o app chama (<code>doPost</code>)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>fn</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ping</code></td>
+<td>acorda o servidor (o app chama ao abrir uma tela de Writing)</td>
+</tr>
+<tr>
+<td><code>getBootstrap</code></td>
+<td>lição atual, versões, 250 frases, extras, configurações</td>
+</tr>
+<tr>
+<td><code>getLesson(fileId)</code></td>
+<td>uma lição antiga</td>
+</tr>
+<tr>
+<td><code>seedDefaults(lesson, deck)</code></td>
+<td>primeira instalação: grava o Dia 01 e as 250 frases</td>
+</tr>
+<tr>
+<td><code>saveReport(report)</code></td>
+<td>salva o relatório e dispara a próxima lição</td>
+</tr>
+<tr>
+<td><code>genTick(opts)</code></td>
+<td>avança a geração em partes (o app chama enquanto espera)</td>
+</tr>
+<tr>
+<td><code>ttsBatch(items)</code></td>
+<td>voz Google Chirp (opcional)</td>
+</tr>
+<tr>
+<td><code>ttsIa(items)</code></td>
+<td>voz IA (Gemini TTS) em PT/EN, até 10 frases, em <strong>lote</strong></td>
+</tr>
+<tr>
+<td><code>checkWriting(req)</code></td>
+<td>IA confere uma frase do aluno</td>
+</tr>
+<tr>
+<td><code>explainAnswer(req)</code></td>
+<td>IA explica por que a resposta está certa ou errada</td>
+</tr>
+<tr>
+<td><code>chatIa(req)</code></td>
+<td>conversa com IA</td>
+</tr>
+<tr>
+<td><code>requestExtras(req)</code> / <code>getExtra(id)</code></td>
+<td>pedir e baixar Leitura/Ouvir/Dicas/Gramática novas</td>
+</tr>
+<tr>
+<td><code>saveSettings(s)</code> / <code>diagnose()</code></td>
+<td>configurações e diagnóstico</td>
+</tr>
+</tbody>
+</table></div>
+<p>Funções de uso manual no editor: <code>setup()</code> (rodar uma vez: cria pastas, código secreto, gatilhos e o COMECE AQUI), <code>testeGeracao()</code>, <code>diagVozPt()</code>, <code>diagVozEn()</code>, <code>testeArgon()</code>.</p>
+<h3 id="43-geracao-da-licao">4.3 Geração da lição</h3>
+<ul>
+<li><code>startJob_</code> → <code>prepareJob_</code> → <code>runJob_</code>: a lição é pedida ao Gemini <strong>em partes</strong> (palavras, verbo, som, writing, história, quiz, revisão), cada uma com <strong>schema JSON</strong> e validação. Se uma parte não fica pronta no tempo, um gatilho <code>continueJob</code> retoma em 1 minuto. O estado fica em <code>Sistema/job_atual.json</code>.</li>
+<li>O <strong>nível</strong> vem do relatório (acertos de 1ª, ajuda no writing, sentimento) e só a lição atual conta (relatório repetido ou lição antiga não mexe no nível).</li>
+<li>Validações: frases no tamanho do nível (1 nova tentativa com aviso), inglês correto (<code>findCommonErrors_</code>), alternativas diferentes entre si, rascunho do modelo vazando para o texto é removido.</li>
+<li>Erros 503 (Google sobrecarregado) e limite de cota: espera e tenta de novo, ou cai para o modelo reserva.</li>
+</ul>
+<h3 id="44-extras-leitura-ouvir-dicas-gramatica">4.4 Extras (Leitura, Ouvir, Dicas, Gramática)</h3>
+<p><code>requestExtras</code> grava um pedido em <code>Sistema/extras_job.json</code>; quando não há lição na fila, o job gera a seção (<code>xread</code>, <code>xdeck</code>, <code>xtips</code>, <code>xgram</code>) e <code>finishExtras_</code> grava a pasta nova em <code>Extras/</code> (ex.: <code>Gramatica_02</code>) e a entrada na lista que o app lê (<code>extrasPublic_</code>). A Gramática nova usa os pontos fracos do último relatório e <strong>não repete</strong> os 19 títulos da pasta 1 (<code>GRAM_BASE_TITLES</code>) nem pastas anteriores.</p>
+<h3 id="45-voz-ia-em-lote-v95">4.5 Voz IA em lote (v9.5)</h3>
+<p>A cota grátis do Gemini conta <strong>pedidos</strong>, não frases. Então <code>ttsIa</code> junta até 10 frases que ainda não estão no cache num <strong>pedido só</strong> (<code>geminiTtsBatch_</code>): o modelo lê uma frase por linha com pausa longa, e <code>splitWavBySilence_</code> corta o áudio nas N-1 maiores pausas (quadros de 10 ms, limiar = máx(60, 5% do p95), pausa ≥ 350 ms e ≥ 1,25× as outras), confere a duração por palavra e, se algo não bater, gera as frases uma a uma (até 40 s). Cada áudio é guardado no Drive com chave <code>md5</code> (inglês: <code>e</code> + md5('ia|en|voz|texto')). <code>preloadAiAudio_</code> adianta à noite as 250 frases nos dois idiomas, parando ao bater a cota.</p>
+<hr />
+<h2 id="parte-5-arquivos-do-codigo-fonte-efapp">Parte 5 — Arquivos do código-fonte (<code>efapp/</code>)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app.js</code></td>
+<td><strong>todo o app</strong> (≈ 3.400 linhas). Interface, trilha, exercícios, áudio, relatório, conversa, gramática.</td>
+</tr>
+<tr>
+<td><code>app_template.html</code></td>
+<td>HTML + CSS do app, com marcadores <code>__TW_CSS__</code>, <code>__DEFAULT_LESSON__</code>, <code>__DEFAULT_DECK__</code>, <code>__GRAMMAR_BASE__</code> que o build preenche. Tem o logo SVG inline no topo.</td>
+</tr>
+<tr>
+<td><code>Codigo.gs</code></td>
+<td>servidor do Apps Script (≈ 2.200 linhas).</td>
+</tr>
+<tr>
+<td><code>grammar_base.json</code></td>
+<td>os 19 tópicos da pasta 1 da Gramática. Os títulos têm que ser <strong>iguais</strong> a <code>GRAM_BASE_TITLES</code> do servidor.</td>
+</tr>
+<tr>
+<td><code>build.js</code></td>
+<td>monta o site: converte o Dia 01 original, embute tudo num <code>index.html</code>, gera <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>README.md</code>.</td>
+</tr>
+<tr>
+<td><code>css_build.mjs</code></td>
+<td>gera o CSS do Tailwind v4 só com as classes usadas e um subconjunto de ícones Font Awesome (detectados no código) como máscaras SVG.</td>
+</tr>
+<tr>
+<td><code>tw.css</code></td>
+<td>entrada do Tailwind (tema: cores <code>duo-*</code>, <code>tech-*</code>, fontes Barlow).</td>
+</tr>
+<tr>
+<td><code>sw_template.js</code></td>
+<td>service worker (o build troca <code>__VERSION__</code>).</td>
+</tr>
+<tr>
+<td><code>brand/nexum.svg</code>, <code>brand/nexum-maskable.svg</code></td>
+<td>logo NEXUM (N entrelaçado, gradiente verde → azul-escuro).</td>
+</tr>
+<tr>
+<td><code>brand/render_icons.py</code></td>
+<td>gera <code>icon-192.png</code>, <code>icon-512.png</code>, <code>icon-maskable-512.png</code> a partir dos SVGs, usando o Chrome.</td>
+</tr>
+<tr>
+<td><code>make_manual.py</code></td>
+<td>gera <code>site/manual.html</code> a partir deste manual (sem a parte privada).</td>
+</tr>
+<tr>
+<td><code>site/</code></td>
+<td><strong>saída do build</strong> = o que vai para o GitHub.</td>
+</tr>
+<tr>
+<td><code>test/</code></td>
+<td>testes (parte 7).</td>
+</tr>
+<tr>
+<td><code>day01.json</code></td>
+<td>Dia 01 já convertido (referência).</td>
+</tr>
+<tr>
+<td><code>*_backup/</code>, <code>app_v6.0.js</code>, <code>Codigo_v6.0.gs</code>, <code>parts/</code></td>
+<td>cópias antigas, só para consulta. <code>parts/</code> não entra no build.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A entrada original do build é o HTML que o Gemini fez no começo do projeto, <code>English_Flow_Lab_Dia_01_v5.html</code> (pasta <code>work/</code>). Dele saem o Dia 01 embutido e as 250 frases padrão.</p>
+<hr />
+<h2 id="parte-6-como-construir">Parte 6 — Como construir</h2>
+<p>Requisitos: Node 18+, Python 3 com Playwright, Google Chrome em <code>/usr/bin/google-chrome</code> (para testes e ícones).</p>
+<pre><code class="language-bash">cd efapp
+node build.js /caminho/English_Flow_Lab_Dia_01_v5.html EnglishFlow_App.html
+# saída esperada:
+#   css ok 43KB tailwind + 19KB ícones (24)
+#   site ok | versão &lt;hash&gt;
+#   ok EnglishFlow_App.html 49xxxx chars | quiz answers: 012301 | words ...
+python3 make_manual.py         # se mudou o manual
+python3 brand/render_icons.py  # só se mudou o logo
+</code></pre>
+<p>O build:</p>
+<ol>
+<li>lê <code>app_template.html</code> e <code>app.js</code>;</li>
+<li>gera o CSS (<code>css_build.mjs</code>) com as classes usadas — <strong>classe Tailwind montada dinamicamente (por string concatenada) não é detectada</strong>; escreva o nome inteiro da classe no código;</li>
+<li>embute lição padrão, 250 frases e <code>grammar_base.json</code> (com escape seguro para <code>&lt;/script&gt;</code>);</li>
+<li>escreve <code>site/index.html</code>, <code>site/sw.js</code> (com <code>VERSION</code> = hash do conteúdo), <code>site/manifest.webmanifest</code> (nome "NEXUM — inglês que conecta", <code>short_name</code> "NEXUM", cor <code>#101826</code>) e <code>site/README.md</code>.</li>
+</ol>
+<p>Ícones Font Awesome viram <code>&lt;i class="fa-solid fa-xxx"&gt;</code> desenhados por <strong>máscara</strong>: a cor do ícone é o <code>background-color: currentColor</code>. <strong>Não ponha <code>background</code> direto no <code>&lt;i&gt;</code></strong> (o ícone some). Para um ícone dentro de um quadrado colorido, use um <code>&lt;span&gt;</code> em volta (ex.: <code>.tl-pic</code>).</p>
+<hr />
+<h2 id="parte-7-como-testar">Parte 7 — Como testar</h2>
+<h3 id="71-o-simulador">7.1 O simulador</h3>
+<ul>
+<li><code>test/api_server.js</code> roda o <code>Codigo.gs</code> <strong>de verdade</strong> dentro do Node (módulo <code>vm</code>) com <code>test/mocks.js</code> (imitações de <code>DriveApp</code>, <code>PropertiesService</code>, <code>UrlFetchApp</code>, <code>DocumentApp</code>, <code>ScriptApp</code>, <code>Utilities</code>…) e <code>test/fakegemini.js</code> (respostas falsas do Gemini por parte da lição, voz em lote com áudio sintético, extras, explicação). Escuta em <code>localhost:8766</code>; <code>POST /admin</code> roda código dentro do servidor simulado.</li>
+<li>O site é servido em <code>localhost:8765</code> (<code>python3 -m http.server --directory site</code>).</li>
+<li><code>test/init_fake.js</code> é injetado no navegador: reconhecimento de voz falso, <code>speechSynthesis</code> falso, e troca o endereço <code>script.google.com</code> pelo simulador.</li>
+<li>Cada teste e2e: <code>setup()</code> no servidor simulado → pega o link do COMECE AQUI simulado → abre no Chrome (Playwright, celular 393×820) → interage → imprime um JSON com <code>"OK"</code> ou <code>"FALHOU …"</code> por item.</li>
+</ul>
+<h3 id="72-as-suites">7.2 As suítes</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Cobre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>node test/server_test.js</code></td>
+<td><strong>134 verificações</strong> do servidor (geração, níveis, validação, voz em lote, extras, gramática, explicação, segurança do token)</td>
+</tr>
+<tr>
+<td><code>test/e2e_v8.py</code></td>
+<td>lição curta tela por tela, palavras, som, writing, quiz, fim, PC</td>
+</tr>
+<tr>
+<td><code>test/e2e_v81.py</code></td>
+<td>voz IA PT, ajuste do progresso antigo, histórias longas</td>
+</tr>
+<tr>
+<td><code>test/e2e_v82.py</code></td>
+<td>"como foi", geração na hora, nível, Dia 02 pronto</td>
+</tr>
+<tr>
+<td><code>test/e2e_v9.py</code></td>
+<td>trilha, chute, pares, montar frase, revisão, correção em 2 etapas</td>
+</tr>
+<tr>
+<td><code>test/e2e_v92.py</code></td>
+<td>fixos de áudio, série, pastas, conversa</td>
+</tr>
+<tr>
+<td><code>test/e2e_v94.py</code>, <code>e2e_v94b.py</code></td>
+<td>correções da varredura v9.4</td>
+</tr>
+<tr>
+<td><code>test/e2e_v95.py</code></td>
+<td><strong>24 verificações</strong> da v9.5 (ditado, sem ouvir/falar, IA no writing, voz limpa, tela apagada, gramática, treinar erros, NEXUM)</td>
+</tr>
+<tr>
+<td><code>test/sweep.py</code></td>
+<td><strong>varredura</strong>: passa por todas as estações e abas em celular, PC e celular pequeno (320 px); resolve os exercícios sozinho; acusa erro de JS, elemento saindo da tela, botão sem resposta e <strong>resposta certa marcada como errada</strong></td>
+</tr>
+<tr>
+<td><code>test/e2e_v7.py</code></td>
+<td>antigo; tem 2 falhas conhecidas de antes (telas que não existem mais)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rodar tudo (demora ~15 min; uma suíte por vez, porque todas usam as portas 8765/8766):</p>
+<pre><code class="language-bash">cd efapp
+node test/server_test.js | grep -c '&quot;OK&quot;'
+for t in e2e_v8 e2e_v81 e2e_v82 e2e_v9 e2e_v92 e2e_v94 e2e_v94b e2e_v95; do
+  echo &quot;== $t&quot;; python3 test/$t.py | grep &quot;FALHOU\|erros_js&quot;
+done
+python3 test/sweep.py | grep -A3 problemas
+</code></pre>
+<p>O "erro" <code>Failed to load resource: 403</code> na varredura é a fonte do Google bloqueada no ambiente de teste; não aparece no celular.</p>
+<h3 id="73-como-escrever-um-teste-novo">7.3 Como escrever um teste novo</h3>
+<p>Copie o começo de <code>e2e_v95.py</code>. Use <code>ok('frase que o dono entenderia', condição, dados_para_depurar)</code>. Dentro da página você pode chamar qualquer função global do app (<code>switchTab</code>, <code>renderFlow</code>, <code>NODE</code>, <code>EX</code>, <code>FLOWPOS</code>, <code>flowSteps</code>, <code>currentStepKey</code>…). Para simular a IA lenta ou fora do ar, troque <code>run</code> por um embrulho (ex.: <code>run = (fn, ...a) =&gt; fn === 'checkWriting' ? sleep(2200).then(...) : run0(fn, ...a)</code>). Para simular tela apagada, redefina <code>document.hidden</code>/<code>visibilityState</code> e dispare <code>visibilitychange</code>.</p>
+<h3 id="74-olhar-com-os-proprios-olhos">7.4 Olhar com os próprios olhos</h3>
+<p>Testes não pegam tudo (ex.: ícone invisível, texto cortado). Tire capturas em 393 px, 320 px e 1366 px (<code>test/sweep.py</code> salva em <code>/tmp/sweep/</code>) e olhe.</p>
+<hr />
+<h2 id="parte-8-como-publicar">Parte 8 — Como publicar</h2>
+<h3 id="81-site-github">8.1 Site (GitHub)</h3>
+<p>O clone fica em <code>english-flow/</code>. O push funciona porque o dono instalou o <strong>Claude GitHub App</strong> no repositório.</p>
+<pre><code class="language-bash">cp efapp/site/{index.html,sw.js,manifest.webmanifest,icon-192.png,icon-512.png,icon-maskable-512.png,manual.html} english-flow/
+cd english-flow
+git add -A &amp;&amp; git commit -m &quot;v9.x: &lt;resumo&gt;&quot;   # termine a mensagem com as linhas de atribuição do chat
+git push origin main
+</code></pre>
+<p>O GitHub Pages atualiza em ~1 minuto. No celular, o service worker pega a versão nova na próxima abertura (às vezes precisa fechar e abrir de novo).</p>
+<h3 id="82-servidor-apps-script-pelo-chrome">8.2 Servidor (Apps Script, pelo Chrome)</h3>
+<p>Só é preciso quando <code>Codigo.gs</code> mudou.</p>
+<ol>
+<li>Prepare o texto do <code>Codigo.gs</code>. Na conversa original usamos uma <strong>página de apoio</strong> (um artefato privado) com um botão gigante "Toque para copiar Codigo.gs" (abre com <code>#codigo</code> no fim do endereço). Os arquivos dessa página ficam em <code>transfer/</code> (<code>f0.json</code> = index, <code>f1.json</code> = sw, <code>f2.json</code> = Codigo.gs, <code>f3.json</code> = manifest, cada um <code>{"name", "text"}</code>).</li>
+<li>No Chrome (extensão Claude in Chrome), abra a página de apoio com <code>#codigo</code> e <strong>clique</strong> no botão (precisa ser um clique de verdade para a área de transferência funcionar).</li>
+<li>Abra o editor do projeto <strong>english-flow-v8</strong> em <code>script.google.com</code>, clique dentro do código (<code>Código.gs</code>), <code>Ctrl+A</code>, <code>Ctrl+V</code>, <code>Ctrl+S</code>. Confira que o número de linhas bate.</li>
+<li><strong>Implantar → Gerenciar implantações → ✏️ (editar)</strong> a implantação existente → <strong>Versão: Nova versão</strong> → descrição (ex.: "v9.5") → <strong>Implantar</strong>. Não crie implantação nova: o endereço <code>/exec</code> mudaria e o link do aluno pararia.</li>
+<li>Se mudou algo de voz, rode <code>diagVozEn()</code> / <code>diagVozPt()</code> no editor e leia o registro.</li>
+</ol>
+<h3 id="83-conferir-ao-vivo-sem-mexer-no-progresso">8.3 Conferir ao vivo sem mexer no progresso</h3>
+<p>Abra o app publicado numa aba nova do Chrome do dono e, <strong>antes de qualquer clique</strong>, rode no console (pela ferramenta de JavaScript):</p>
+<pre><code class="language-js">// 1) backup de tudo
+window.__BK = JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k =&gt; [k, localStorage.getItem(k)])));
+// 2) congela o salvamento e o envio
+store.set = store.setJson = store.del = () =&gt; {};
+saveSession = () =&gt; {}; window.run0 = run;
+run = (fn, ...a) =&gt; ['saveReport', 'requestExtras', 'saveSettings', 'generateNow'].includes(fn) ? Promise.resolve({ ok: true, frozen: true }) : run0(fn, ...a);
+</code></pre>
+<p>Depois de olhar, restaure e recarregue:</p>
+<pre><code class="language-js">const o = JSON.parse(window.__BK); Object.keys(localStorage).forEach(k =&gt; localStorage.removeItem(k)); Object.entries(o).forEach(([k, v]) =&gt; localStorage.setItem(k, v)); location.reload();
+</code></pre>
+<p>Confira: versão no rodapé, abas, estações, a aba nova, console sem erros. Feche as abas que você abriu.</p>
+<hr />
+<h2 id="parte-9-historico-de-versoes">Parte 9 — Histórico de versões</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Versão</th>
+<th>O que mudou</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>v1–v5</strong></td>
+<td>Um HTML único feito pelo Gemini ("English Flow Lab — Dia 01 v5"): 5 etapas por dia, 250 frases, quiz de 18 questões, writing com dicas. O dono tentou também um baralho Anki (achou pouco prático). O Gemini gerava uma versão nova às 4h, desde que a etapa 5 (relatório) fosse marcada.</td>
+</tr>
+<tr>
+<td><strong>v6</strong></td>
+<td>O app passou a rodar <strong>dentro do Apps Script</strong> (HtmlService, <code>google.script.run</code>). Servidor gera a lição às 3h com o Gemini (modelo Argon na época), guarda todas as versões no Drive, voz Google Chirp opcional.</td>
+</tr>
+<tr>
+<td><strong>v7</strong></td>
+<td>App virou <strong>PWA no GitHub Pages</strong>: instala no celular e no PC, abre sem internet, guarda lições no IndexedDB, fala com o servidor por <code>fetch</code> + código secreto, documento COMECE AQUI com o link mágico, relatório em fila quando offline.</td>
+</tr>
+<tr>
+<td><strong>v8</strong></td>
+<td><strong>Lição curta, tela por tela</strong>, salvando onde parou; quiz de 6 (presente, pronome objeto, passado, futuro, pergunta, negativa); menu ⋮ com versões, voz e configuração; o modo antigo continua como "clássico".</td>
+</tr>
+<tr>
+<td><strong>v8.1</strong></td>
+<td>O Argon virou pago (Neon) → servidor usa o <strong>Hydrogen grátis</strong>. <strong>Voz IA em português</strong> (Gemini TTS) guardada no aparelho; se a IA demora, fala com a voz do aparelho e guarda a IA para a próxima. Progresso antigo (18 questões) ajustado às 6. História longa vira telas de 2 parágrafos.</td>
+</tr>
+<tr>
+<td><strong>v8.2</strong></td>
+<td><strong>Próxima lição na hora</strong> (gera logo após o relatório). Nível pelo desempenho (fácil / na medida / difícil). "Como foi a lição". Acompanhamento da geração no app.</td>
+</tr>
+<tr>
+<td><strong>v9.0</strong></td>
+<td><strong>Trilha estilo Duolingo</strong> (bolinhas), exercícios novos (chute, ligar pares, montar frase, ouvir e digitar), revisão espaçada, correção em 2 etapas (primeiro só a pista).</td>
+</tr>
+<tr>
+<td><strong>v9.1</strong></td>
+<td>Ajustes e cache novo.</td>
+</tr>
+<tr>
+<td><strong>v9.2</strong></td>
+<td><strong>Conversa com IA</strong>, <strong>pastas</strong> (conteúdo antigo nunca some), botões Voltar/Continuar fixos, escolher e conferir, controle de volume, exercícios da trilha contam para o nível.</td>
+</tr>
+<tr>
+<td><strong>v9.3</strong></td>
+<td>Visual novo: trilha como <strong>linha de montagem</strong>, fonte Barlow, paleta nova. Aperta-para-falar. Caixa de confirmação própria. Pontos contam uma vez por lição.</td>
+</tr>
+<tr>
+<td><strong>v9.4</strong></td>
+<td>Varredura de erros (parte 10.2).</td>
+</tr>
+<tr>
+<td><strong>v9.5</strong></td>
+<td><strong>NEXUM</strong>: nome e logo novos. Ditado corrigido. Sem ouvir/sem falar. IA sempre decide no writing. Voz PT limpa. <strong>Áudio com tela apagada</strong>. Aba <strong>Gramática</strong>. Por que errei? Treinar meus erros. Gramática do tema. Este manual.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="parte-10-todos-os-erros-e-como-foram-resolvidos">Parte 10 — Todos os erros e como foram resolvidos</h2>
+<p>Formato: <strong>sintoma → causa → correção → como evitar de novo.</strong></p>
+<h3 id="101-rodada-v95-9-de-dezembro">10.1 Rodada v9.5 (9 de dezembro)</h3>
+<p><strong>1. "Ouça e digite" dizia "Quase!" mesmo com a frase digitada certinha (com ou sem ponto).</strong>
+- Causa: a função comparava uma nota de <strong>0 a 1</strong> com <strong>90</strong> (<code>ok = nota &gt;= 90</code>). Nunca passava.
+- Correção (passo a passo):
+  1. criei <code>canonWords</code> (minúsculas, sem pontuação, contrações expandidas: <code>I'm</code> = <code>I am</code>, <code>don't</code> = <code>do not</code>…; números por extenso viram dígitos: <code>two</code> = <code>2</code>);
+  2. <code>gradeTyped(alvo, digitado)</code>: igual → certo; mesmo número de palavras → aceita até 2 <strong>erros de digitação</strong> (distância de edição ≤ 1 em palavras de 4–7 letras, ≤ 2 em palavras de 8+), mas <strong>nunca</strong> aceita diferença de gramática (<code>work</code>/<code>works</code>, <code>then</code>/<code>than</code>, número diferente);
+  3. <code>diffHtml</code> mostra "Você x Certo" com o que está errado riscado (como no Duolingo);
+  4. a resposta em negrito repetida embaixo some quando a caixa aparece.
+- Como evitar: a varredura (<code>sweep.py</code>) agora <strong>acusa resposta certa marcada como errada</strong>. Antes ela só conferia que a tela andava.</p>
+<p><strong>2. "Conferindo com a IA…" demorava, às vezes nem conferia e depois falava em "ajuste fino".</strong>
+- Causa: o app decidia primeiro pelas próprias regras. Se a frase passava nas regras, aceitava na hora e mandava a IA "afinar" em segundo plano; se não passava, <strong>a IA nem era consultada</strong>. A demora vinha do servidor "frio" (o Apps Script dorme) e do raciocínio do modelo.
+- Correção: com internet e 2+ palavras, <strong>a IA sempre decide</strong>; <code>warmServer()</code> chama <code>ping</code> quando você entra numa tela de Writing (no máximo a cada 90 s); contador de segundos na tela (com aviso depois de 10 s); limite de 45 s com mensagem clara e botão <strong>Tentar a IA de novo</strong>; sem internet, regras do app com dicas em 4 passos.</p>
+<p><strong>3. Voz IA em português "estourada", como alguém falando alto com o microfone na boca.</strong>
+- Causa: o reforço de volume passava a voz por uma <strong>saturação</strong> (<code>tanh</code> com ganho 2,5 a 4,5), que achata a onda: medimos <strong>15 a 27% de distorção</strong>.
+- Correção: corrente limpa — passa-alta 90 Hz → realce suave em 3 kHz → compressor RMS suave → ganho até o volume-alvo da fala → <strong>limitador com antecipação de 5 ms em −1 dB</strong>. Distorção medida: <strong>~0,1%</strong>. Níveis em <code>LOUD</code> (1, 2, 3).
+- Como evitar: o teste <code>e2e_v95</code> mede distorção e pico do reforço nos 3 níveis.</p>
+<p><strong>4. O som (aba Ouvir) parava quando a tela do celular apagava.</strong>
+- Causa: o Android <strong>suspende a voz do aparelho</strong> (Web Speech) com a tela apagada. Não há como contornar isso dentro do navegador.
+- Correção: tocar <strong>arquivos de áudio de verdade</strong>: voz IA em <strong>inglês também</strong> (antes só português); cada par vira <strong>um WAV só</strong> (português + pausa + inglês) tocado no mesmo player (<code>mainPlayer</code>) com <code>mediaSession</code>; o app baixa as próximas 10 frases antes de precisar; botão <strong>Preparar agora</strong>; o servidor adianta as 250 frases à noite, em <strong>lotes de 10 por pedido</strong> (a cota conta pedidos). Se a tela apagar no meio da voz do aparelho e a frase não tiver voz IA guardada, o app pula para a próxima que tem; se nenhuma tem, para com o aviso "Tela apagada" e <strong>continua sozinho</strong> quando a tela acende.</p>
+<p><strong>5. O nome "English Flow Lab" cortava no topo do celular ("English Fl…").</strong>
+- Correção: novo nome <strong>NEXUM</strong>, <code>h1</code> que não encolhe, XP compacto (<code>12,5k</code>), ajustes para telas de 380 e 340 px.</p>
+<p><strong>6. Com uma lição aberta, o ⋮ some (modo foco), então "religar pelo ⋮" era impossível.</strong>
+- Correção: chips 🔇 / 🙊 na barra da lição; tocar religa na hora.</p>
+<p><strong>7. Ícones dos botões "Treinar meus erros" e "Gramática do tema" quase invisíveis.</strong>
+- Causa: o CSS punha <code>background</code> escuro direto no <code>&lt;i&gt;</code> do ícone, e o ícone é desenhado <strong>pelo</strong> background (máscara).
+- Correção: <code>&lt;span class="tl-pic"&gt;</code> em volta do ícone.</p>
+<p><strong>8. Erros achados pelos testes durante o desenvolvimento:</strong>
+- um comentário na mesma linha "engoliu" código no limitador → comentário em linha própria;
+- a aba 8 não aparecia → faltava <code>'tab8'</code> na lista de abas que <code>switchTab</code> esconde/mostra;
+- prévia do logo mudava o tamanho dos retângulos internos → desenhar por <code>&lt;img src="data:…"&gt;</code>;
+- barras verticais do N invisíveis → gradiente do traço com <code>gradientUnits="userSpaceOnUse"</code> (com <code>objectBoundingBox</code>, linha de largura zero não pinta);
+- teste do preload com lista vazia → <code>seedDefaults</code> antes;
+- decodificação de PCM com sinal → leitura correta de 16 bits com sinal;
+- o "monte a frase" do modo sem áudio comparava blocos com pontuação → <code>tileWord</code>.</p>
+<h3 id="102-rodada-v94-varredura-de-erros">10.2 Rodada v9.4 (varredura de erros)</h3>
+<ul>
+<li><strong>Leitura mostrava conteúdo velho</strong> ao entrar → a Leitura é redesenhada ao entrar (pela trilha = História com ✕; pela aba = Leitura com pastas).</li>
+<li><strong>História aberta pela trilha mexia na posição da aba Leitura</strong> → posição própria.</li>
+<li><strong>Aviso no topo com <code>else</code> no lugar errado</strong> (mostrava a mensagem errada) → corrigido.</li>
+<li><strong>Lista das 250 frases voltava ao nº 1</strong> sem motivo → só troca (e volta ao 1) se chegou uma lista <strong>nova</strong>.</li>
+<li><strong>Conversa: resposta atrasada caía na conversa nova</strong> → <code>CHAT_SEQ</code> muda a cada conversa; resposta velha é descartada.</li>
+<li><strong>Botões de áudio duplicando</strong> (a lista das 250 somava 500 a cada busca) → o mesmo texto reaproveita o mesmo botão.</li>
+<li><strong>Se o áudio falhava ao continuar, a fila travava</strong> → cai para a voz do aparelho.</li>
+<li><strong>Pares repetidos</strong> (mesmo inglês ou mesmo português) faziam o certo parecer errado → sem duplicados.</li>
+<li><strong>Alternativas iguais à resposta certa</strong> → alternativas diferentes entre si e da certa.</li>
+<li><strong>Blocos do "monte a frase" com pontuação na ponta</strong> → blocos sem pontuação.</li>
+<li><strong>Celebração travava a tela</strong> → um toque fecha na hora.</li>
+</ul>
+<h3 id="103-rodadas-anteriores-v8-a-v93">10.3 Rodadas anteriores (v8 a v9.3)</h3>
+<ul>
+<li><strong>Modelo Argon passou a ser pago</strong> (virou Neon, só com cobrança) → padrão <code>gemini-4-hydrogen</code> grátis; se o modelo escolhido for pago e a chave não tiver cobrança, cai para o Hydrogen; reserva <code>gemini-3.8-flash</code>.</li>
+<li><strong>Google sobrecarregado (503)</strong> → espera e tenta de novo; troca de modelo se insistir.</li>
+<li><strong>Rascunho do modelo vazando para o texto</strong> (o "pensamento" aparecia na lição) → limpeza antes de validar.</li>
+<li><strong>Frases fora do tamanho do nível</strong> → 1 nova tentativa com o aviso do que estava errado.</li>
+<li><strong>Relatório repetido ou de lição antiga mexendo no nível</strong> → só a lição atual conta.</li>
+<li><strong>Modelo de voz "queria responder" em vez de ler algumas frases</strong> (perguntas, frases muito curtas, frases que parecem um pedido) e devolvia texto ou erro 400 → 1ª tentativa com o texto puro; 2ª com a instrução de estilo ("Read aloud… exactly this text:"), que o modelo segue sem falar; uma frase difícil não para as outras.</li>
+<li><strong><code>confirm()</code> do navegador travava o áudio no Android</strong> → caixa de confirmação do próprio app.</li>
+<li><strong>Toque sem querer numa alternativa contava como resposta</strong> → tocar só marca; o botão Verificar confere.</li>
+<li><strong>Refazer a mesma lição aumentava a pontuação</strong> → cada ponto conta uma vez por lição.</li>
+<li><strong>Voz IA demorava e o aluno esperava calado</strong> → fala com a voz do aparelho na hora e guarda a IA para a próxima.</li>
+<li><strong>Progresso da versão antiga (18 questões)</strong> → ajustado às 6 da lição curta; progresso antigo vira bolinhas concluídas na trilha.</li>
+<li><strong>Lição nova chegava com o aluno no meio de outra</strong> → não troca sozinho; avisa.</li>
+</ul>
+<h3 id="104-problemas-de-ferramenta-nao-do-app">10.4 Problemas de ferramenta (não do app)</h3>
+<ul>
+<li><strong><code>git push</code> recusado (403)</strong> → faltava o Claude GitHub App no repositório; o dono instalou e passou a funcionar.</li>
+<li><strong>Fonte Barlow não carrega no ambiente de teste</strong> (rede bloqueada) → medidas de largura de texto feitas no Chrome real, ou com margem.</li>
+<li><strong>Área de transferência exige clique real</strong> → na página de apoio use clique de verdade (ferramenta de computador), não <code>element.click()</code> por script.</li>
+</ul>
+<hr />
+<h2 id="parte-11-tecnicas-e-decisoes-por-que-foi-feito-assim">Parte 11 — Técnicas e decisões (por que foi feito assim)</h2>
+<h3 id="111-correcao-de-respostas-digitadas">11.1 Correção de respostas digitadas</h3>
+<p>Inspirada no Duolingo: erro de digitação pequeno passa (e o app mostra a palavra certa); erro de gramática nunca passa. Lista de pares confundíveis em <code>CONFUSABLE</code> (<code>then|than</code>, <code>were|where</code>, <code>woman|women</code>…) e sufixos (<code>s</code>, <code>es</code>, <code>d</code>, <code>ed</code>, <code>ing</code>, <code>er</code>, <code>est</code>, <code>ly</code>) tratados como gramática.</p>
+<h3 id="112-sem-ouvir-sem-falar">11.2 Sem ouvir / sem falar</h3>
+<p><code>efl_quiet</code> guarda <code>{ listen: &lt;chave da lição&gt;, speak: &lt;chave da lição&gt; }</code>; vale só para aquela lição (<code>lessonKey(LESSON)</code>), então some sozinho na lição seguinte. Exercícios de ouvir viram: <code>xt-*</code> → <code>qxt-*</code> (traduza montando a frase), <code>xl-*</code> → <code>qxl-*</code> (leia e escolha). <code>exSpeak</code> não toca som. <code>micBtn</code> não desenha 🎙️.</p>
+<h3 id="113-audio">11.3 Áudio</h3>
+<ul>
+<li>Voz do aparelho: <code>speechSynthesis</code> (só com a tela acesa no Android).</li>
+<li>Voz IA: WAV 24 kHz do Gemini → <code>loudify</code> (reforço limpo) → guardado no IndexedDB → par PT+EN costurado (<code>pairUrlFromBuffers</code>) → <code>mainPlayer</code> (HTMLAudio) + <code>mediaSession</code> + laço silencioso que mantém a sessão de mídia viva.</li>
+<li><code>prefetchAiAhead(lista, i)</code> baixa as próximas 10 (inglês depois português). Em caso de cota estourada, pausa 30 min (<code>aiQuotaUntil</code>).</li>
+<li>Vigia de <code>visibilitychange</code>: tela apagou com voz do aparelho tocando → para a voz do aparelho e segue com voz IA (<code>bgSkip</code>) ou espera (<code>BG_WAIT</code>); tela acendeu → continua.</li>
+</ul>
+<h3 id="114-revisao-espacada-leitner">11.4 Revisão espaçada (Leitner)</h3>
+<p><code>efl_srs</code>: itens <code>{ id, t: 's'|'w', en, pt, box, due, miss }</code>. Acertou → sobe de caixa e o intervalo cresce; errou → volta para a caixa 1 e <code>miss</code> aumenta. <code>mistakeItems()</code> = itens com <code>miss &gt; 0</code>, os mais errados primeiro (até 10) → <strong>Treinar meus erros</strong>.</p>
+<h3 id="115-nivel">11.5 Nível</h3>
+<p>O servidor usa acertos de 1ª tentativa (trilha + quiz), quanto de ajuda o writing precisou, o "como foi" e o tempo. Resultado: fácil → nível sobe; difícil → desce; na medida → mantém. Nível 1 a 10 vai de A1 a B1+ (ex.: 4 = A2 início, 8 = B1 início, 10 = B1+). Cada nível tem uma regra de tamanho de frase (mín./máx. de palavras nos exemplos, um pouco mais na história) que o servidor usa no pedido e na validação. O Dia 01 feito à mão é o nível 3.</p>
+<h3 id="116-marca-nexum">11.6 Marca NEXUM</h3>
+<p>"Nexum" (latim) = laço, ligação. O logo é um <strong>N entrelaçado</strong> (a diagonal passa por cima de uma perna e por baixo da outra), branco sobre gradiente <code>#42E594 → #139E7E → #0D3B5C → #081A33</code>, com brilho no canto. Fonte do nome: Barlow (a mesma do app), com espaçamento largo.</p>
+<h3 id="117-referencias-de-outros-apps">11.7 Referências de outros apps</h3>
+<ul>
+<li><strong>Duolingo</strong>: "Explain My Answer" (grátis desde jan/2026) → <strong>Por que errei?</strong>; aba Prática com "Erros" → <strong>Treinar meus erros</strong>; "Não posso ouvir/falar agora" → modo sem áudio/sem fala; correção com destaque das diferenças.</li>
+<li><strong>Babbel</strong>: dicas de gramática dentro da lição → <strong>Gramática do tema</strong>.</li>
+</ul>
+<hr />
+<h2 id="parte-12-limites-conhecidos-e-ideias">Parte 12 — Limites conhecidos e ideias</h2>
+<ul>
+<li>A voz do aparelho <strong>sempre</strong> para com a tela apagada no Android; só a voz IA guardada toca em segundo plano. A primeira preparação das 250 frases leva alguns dias de cota grátis (o servidor adianta à noite).</li>
+<li>A cota grátis do Gemini pode acabar em dias de muito uso; o app mostra aviso e tenta de novo depois.</li>
+<li>O Apps Script "dorme": a primeira chamada do dia pode levar 5–15 s.</li>
+<li>Ideias: placar de semanas; desafio de fala com nota por palavra; modo "história em áudio" contínuo; publicar na Play Store (TWA) se o dono quiser.</li>
+</ul>
+<hr />
+<h2 id="parte-13-glossario-rapido">Parte 13 — Glossário rápido</h2>
+<ul>
+<li><strong>PWA</strong>: site que instala como app e funciona sem internet.</li>
+<li><strong>Service worker</strong>: parte do PWA que guarda os arquivos no aparelho.</li>
+<li><strong>Apps Script</strong>: programa que roda nos servidores do Google, na conta do dono.</li>
+<li><strong>Implantação</strong>: a versão publicada do Apps Script que o app chama (<code>/exec</code>).</li>
+<li><strong>Gemini Hydrogen</strong>: modelo de IA grátis usado para gerar lições, conferir frases, conversar e explicar.</li>
+<li><strong>TTS</strong>: texto para fala (voz IA).</li>
+<li><strong>Leitner/SRS</strong>: revisão espaçada em caixas.</li>
+<li><strong>Estação/bolinha</strong>: cada parte da unidade na trilha.</li>
+</ul>
+</main>
+</body>
+</html>
