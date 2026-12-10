@@ -1152,7 +1152,10 @@ function pairUrlFromBuffers(key, bufPt, bufEn) {
  * ===================================================================== */
 /** v9.5: o servidor diz o que já sabe fazer (api: 95 = voz IA em inglês, Por que errei?, Gramática). Servidor antigo = 0. */
 function srvApi() { return (BOOT && +BOOT.api) || 0; }
-function enKey(text) { return 'env:' + ptKey(text).slice(4); }
+function enKey(text) { return 'en2:' + ptKey(text).slice(4); }
+/** v9.5: a 1ª versão publicada guardava o inglês como 'env:' e, com o servidor antigo, podia guardar inglês lido em português.
+ *  A chave mudou para 'en2:'; aqui as sobras antigas são apagadas uma vez. */
+async function dropOldEnAudio() { try { for (const k of await kv.keys()) if (String(k).startsWith('env:')) await kv.del(k); } catch (e) {} }
 function aiKey(text, lang) { return lang === 'en' ? enKey(text) : ptKey(text); }
 async function aiBlob(text, lang) { const b = text ? await kv.get(aiKey(text, lang)) : null; return b && b.size ? b : null; }
 const aiPending = new Map();
@@ -3981,6 +3984,7 @@ async function boot() {
     if (SETUP_JUST_DONE) toast('🔗 App ligado ao seu servidor! Agora instale: no Chrome, ⋮ → Instalar app (ou Adicionar à tela inicial).', 7000);
     else if (!hasServer()) toast('Modo demonstração: para salvar e receber lições novas, abra o link do documento COMECE AQUI no seu Drive.', 6000);
     if (hasServer()) await syncNow({ first: true });
+    setTimeout(dropOldEnAudio, 4000);
 }
 if ('serviceWorker' in navigator && !IN_GAS && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
