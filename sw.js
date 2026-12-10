@@ -1,5 +1,5 @@
 /* NEXUM (antes English Flow Lab) — service worker: guarda o app no aparelho para abrir sem internet. */
-const VERSION = 'c11bdaac43';
+const VERSION = '03bd47d022';
 const SHELL = 'efl-shell-' + VERSION;
 const CDN = 'efl-cdn-v1';
 const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];

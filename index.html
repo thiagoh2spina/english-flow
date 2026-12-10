@@ -1150,6 +1150,8 @@ function pairUrlFromBuffers(key, bufPt, bufEn) {
  * como num app de música. Por isso, na tela Ouvir, cada par vira UM arquivo (português + pausa + inglês) com as
  * vozes IA guardadas no aparelho. O servidor gera em lotes de 10 frases (a cota grátis conta pedidos) e adianta à noite.
  * ===================================================================== */
+/** v9.5: o servidor diz o que já sabe fazer (api: 95 = voz IA em inglês, Por que errei?, Gramática). Servidor antigo = 0. */
+function srvApi() { return (BOOT && +BOOT.api) || 0; }
 function enKey(text) { return 'env:' + ptKey(text).slice(4); }
 function aiKey(text, lang) { return lang === 'en' ? enKey(text) : ptKey(text); }
 async function aiBlob(text, lang) { const b = text ? await kv.get(aiKey(text, lang)) : null; return b && b.size ? b : null; }
@@ -1158,6 +1160,7 @@ let aiQuotaUntil = 0;
 /** Traz do servidor (que guarda no Drive e, se faltar, gera em lote) as vozes IA destes textos e guarda no aparelho. */
 async function fetchAiAudio(texts, lang) {
     if (!hasServer() || isOffline() || Date.now() < aiQuotaUntil) return 0;
+    if (lang === 'en' && srvApi() < 95) return 0; // servidor antigo leria o inglês com a voz em português
     const need = [];
     for (const t of [...new Set(texts.filter(Boolean))]) { if (!aiPending.has(aiKey(t, lang)) && !(await aiBlob(t, lang))) need.push(t); }
     let got = 0;
@@ -1167,6 +1170,7 @@ async function fetchAiAudio(texts, lang) {
             let stop = false;
             for (let j = 0; j < chunk.length; j++) {
                 const r = res && res[j];
+                if (r && r.ok && r.b64 && lang === 'en' && r.lang !== 'en') continue; // só guarda inglês que o servidor confirmou ser inglês
                 if (r && r.ok && r.b64) { const blob = b64ToBlob(r.b64, r.mime); await kv.set(aiKey(chunk[j], lang), blob); if (lang !== 'en') ptUrlCache.delete(ptKey(chunk[j])); got++; }
                 else if (r && (r.quota || r.paid)) { stop = true; if (r.paid && BOOT && BOOT.settings) BOOT.settings.ptAiOk = false; }
             }
@@ -1195,7 +1199,7 @@ async function buildAiPairUrl(item) {
 let aiAheadBusy = false;
 /** Enquanto toca, prepara as próximas 10 frases (inglês e português). */
 function prefetchAiAhead(list, idx) {
-    if (aiAheadBusy || !hasServer() || isOffline() || (BOOT && BOOT.settings && BOOT.settings.ptAiOk === false)) return;
+    if (aiAheadBusy || !hasServer() || isOffline() || srvApi() < 95 || (BOOT && BOOT.settings && BOOT.settings.ptAiOk === false)) return;
     const next = list.slice(idx, idx + 10);
     aiAheadBusy = true;
     fetchAiAudio(next.map(it => it.en), 'en').then(() => fetchAiAudio(next.map(it => it.pt), 'pt')).catch(() => {}).finally(() => { aiAheadBusy = false; refreshAiCoverage(); });
@@ -1221,6 +1225,7 @@ async function prepareAllAi() {
     if (aiPrepRunning) return;
     if (!hasServer()) { toast('🔌 Ligue o app ao servidor primeiro (documento COMECE AQUI).', 4000); return; }
     if (isOffline()) { toast('📴 Precisa de internet para preparar as vozes.', 3000); return; }
+    if (srvApi() < 95) { toast('🔧 O servidor ainda está na versão anterior. Assim que ele for atualizado (v9.5), este botão prepara as vozes em inglês e português.', 6000); return; }
     aiPrepRunning = true; aiQuotaUntil = 0;
     const btn = document.getElementById('ai-prep'); if (btn) { btn.disabled = true; btn.textContent = '⏳ Preparando…'; }
     let got = 0;
@@ -1577,7 +1582,7 @@ function acceptWriting(i, input, w, fromAuto, note) {
  * servidor "acordado" ao abrir o writing, e se a IA não responder o app diz isso claramente e oferece tentar de novo. */
 const AI_CTX = {};
 let lastWarm = 0;
-function warmServer() { if (!hasServer() || isOffline() || Date.now() - lastWarm < 90000) return; lastWarm = Date.now(); run('ping').catch(() => {}); }
+function warmServer() { if (!hasServer() || isOffline() || srvApi() < 95 || Date.now() - lastWarm < 90000) return; lastWarm = Date.now(); run('ping').catch(() => {}); }
 async function aiCheckWriting(i, input, w, ctx) {
     ctx = ctx || {}; AI_CTX[i] = ctx;
     const fb = document.getElementById('w' + i + '-fb');
@@ -2332,6 +2337,7 @@ function renderTab3() {
                 <button type="button" id="ai-prep" class="duo-btn bg-duo-green/15 border-duo-green/50 text-duo-green font-bold px-3.5 py-2 rounded-xl text-xs shrink-0">🎧 Preparar agora</button>
             </div>
             <div class="h-1.5 rounded-full bg-[#0D1420] overflow-hidden mt-2.5"><div id="ai-cov-bar" class="h-full bg-duo-green rounded-full transition-all" style="width:0%"></div></div>
+            ${BOOT && srvApi() < 95 ? '<p class="text-[0.6875rem] text-amber-200 mt-2">🔧 Falta atualizar o servidor para a v9.5 para baixar a voz em inglês.</p>' : ''}
         </div>`}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#0D1420] p-4 rounded-xl border border-tech-border">
             <div><label class="text-[0.6875rem] font-mono font-bold text-slate-400 uppercase block mb-1">1. Direção</label>
@@ -2807,7 +2813,7 @@ function syncNow(opts = {}) {
             // v8.2: lição nova chegou com o aluno ainda na lição que acabou de fazer (leitura, ouvir…): não troca sozinho, avisa
             if (holdSwap && b.lesson && CURRENT_LESSON && lessonKey(b.lesson) !== lessonKey(CURRENT_LESSON)) {
                 PENDING_BOOT = b; await kv.set('boot', b); if (b.lesson._id) cacheLesson(b.lesson);
-                BOOT.settings = b.settings; BOOT.state = b.state; BOOT.log = b.log;
+                BOOT.settings = b.settings; BOOT.state = b.state; BOOT.log = b.log; BOOT.api = b.api;
                 GEN.state = 'ready'; GEN.readyDay = b.lesson.day; GEN.level = b.state && b.state.level; renderNextBanner();
                 lastSyncAt = Date.now(); store.set('efl_last_sync', lastSyncAt); updateHud();
                 return;
@@ -2887,7 +2893,7 @@ function extrasBoxHtml(dis) {
         <span class="text-xs font-mono font-bold text-duo-purple uppercase tracking-wider">Atualizar as abas Leitura, Ouvir, Dicas e Gramática</span>
         <p class="text-xs text-slate-400">Marque o que você quer de novo (pode ser um, dois ou os três) e, se quiser, diga o que mudar. O conteúdo atual <b>não some</b>: cada atualização vira uma pasta nova dentro da própria aba.</p>
         ${XTABS.map(t => `<div class="p-3 rounded-xl bg-[#0D1420] border border-tech-border space-y-2">
-            <label class="flex items-center gap-2.5 text-sm text-white font-bold"><input type="checkbox" id="xu-${t.k}" ${dis} class="w-5 h-5 accent-[#ce82ff]"> ${t.icon} ${t.name} <span class="text-[0.6875rem] font-normal text-slate-400">— ${t.what} • hoje: ${count[t.k]} pasta${count[t.k] > 1 ? 's' : ''}</span></label>
+            <label class="flex items-center gap-2.5 text-sm text-white font-bold"><input type="checkbox" id="xu-${t.k}" ${t.k === 'grammar' && hasServer() && BOOT && srvApi() < 95 ? 'disabled title="Disponível quando o servidor for atualizado para a v9.5"' : dis} class="w-5 h-5 accent-[#ce82ff]"> ${t.icon} ${t.name} <span class="text-[0.6875rem] font-normal text-slate-400">— ${t.what} • hoje: ${count[t.k]} pasta${count[t.k] > 1 ? 's' : ''}</span></label>
             <textarea id="xn-${t.k}" rows="2" ${dis} placeholder="Observação (opcional). ${esc(t.ph)}" class="w-full bg-tech-card border border-tech-border focus:border-duo-purple rounded-xl p-2.5 text-xs sm:text-sm text-white outline-none">${esc(N[t.k] || '')}</textarea></div>`).join('')}
         <button type="button" id="xu-send" ${dis} class="duo-btn bg-duo-purple hover:brightness-110 border-[#a568cc] text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm">🗂️ Pedir atualização</button>
         <div id="xu-status">${extrasStatusHtml()}</div>
@@ -3569,7 +3575,7 @@ function showFb(key, ok, msg, answer) {
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 /* v9.5: "🤖 Por que?" (como o Explain My Answer do Duolingo): a IA explica o erro em português simples, com a regra. */
 function explainBtn(key, ok) {
-    const st = EX[key]; if (!st || !st.task || (st.meta && st.meta.pretest) || !hasServer()) return '';
+    const st = EX[key]; if (!st || !st.task || (st.meta && st.meta.pretest) || !hasServer() || srvApi() < 95) return '';
     if (st.explain) return `<div class="ex-why">🤖 ${safeRich(st.explain)}</div>`;
     return `<div class="mt-2"><button type="button" class="why-btn" data-explain="${key}">🤖 ${ok ? 'Por que está certo?' : 'Por que errei?'}</button></div>`;
 }
